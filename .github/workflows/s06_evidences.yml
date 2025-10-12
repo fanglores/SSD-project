@@ -1,0 +1,39 @@
+name: S06 Evidences
+
+on:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps (best effort)
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          # на случай отсутствия в requirements.txt
+          python - <<'PY'
+          import importlib, sys, subprocess
+          for pkg in ("pytest",):
+            try: importlib.import_module(pkg)
+            except ImportError: subprocess.check_call([sys.executable, "-m", "pip", "install", pkg])
+          PY
+
+      - name: Run tests
+        run: |
+          mkdir -p EVIDENCE/S06
+          pytest -q --junitxml=EVIDENCE/S06/test-report.xml | tee EVIDENCE/S06/pytest.txt
+
+      - name: Upload test report
+        uses: actions/upload-artifact@v4
+        with:
+          name: S06_TEST_REPORT
+          path: EVIDENCE/S06
