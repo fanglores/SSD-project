@@ -1,51 +1,42 @@
 
-# secdev-seed-s06-s08 (учебный шаблон)
+# secdev-seed-s06-s08
 
-**Назначение:** минимальный учебный проект для семинаров **S06–S08** (Secure Coding → Containerization → CI).
-Шаблон **намеренно небезопасен** (SQL injection, XSS, слабая аутентификация), чтобы у студентов были патчи для S06.
+Готовый учебный мини-проект по безопасной разработке (S06–S08).
+В S06 устранены преднамеренные уязвимости (SQLi/XSS), добавлена валидация, безопасные ошибки и security-заголовки; написаны и расширены автотесты.
+В S08 настроен CI на Python 3.12 с выгрузкой отчётов в `EVIDENCE/S06/` и `EVIDENCE/S08/`. :contentReference[oaicite:0]{index=0}
 
 ## Стек
-- Python 3.11+
+- Python 3.12+
 - FastAPI + Uvicorn
 - SQLite (в файле `app.db`)
 - Jinja2 (шаблоны)
 - pytest (+ httpx) для автотестов
 
-## Быстрый старт (локально)
-> ⚠️ Тут приведён примерный порядок; **ваш one-liner** под DV вы сформулируете сами на S06.
-
+## Pre-commit
+Настроен прекоммит  для защиты ветки и чистоты кода
 ```bash
-python -m venv .venv
-. .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python scripts/init_db.py
-uvicorn app.main:app --reload
+pre-commit install
+pre-commit run --all-files
 ```
-
-Откройте: http://127.0.0.1:8000/  и попробуйте:
-
-- `/echo?msg=<script>alert(1)</script>` — XSS (намеренно небезопасно)
-- `POST /login` с JSON `{"username": "admin'-- ", "password": "x"}` — обход логина за счёт SQLi
-- `/search?q=' OR '1'='1` — выдаёт все записи (SQLi)
 
 ## Тесты
 ```bash
 pytest -q
 ```
-Из коробки тесты **падают**, пока вы не примените патчи безопасности.
-
-## Что править на S06 (минимум)
-- Параметризация SQL (sqlite параметризованные запросы)
-- Убрать небезопасный `|safe` в шаблоне (или экранировать вывод)
-- Усилить валидацию входных данных и обработку ошибок
-- Довести тесты до зелёных и сформировать **one-liner** для DV
-- Складывать отчёты/логи в `EVIDENCE/S06/`
 
 ## Лицензия
 MIT (только в учебных целях; уязвимости добавлены намеренно).
 
 
 ---
+
+## S06
+```bash
+python -m venv .venv && . .venv/bin/activate \
+&& pip install -r requirements.txt \
+&& python scripts/init_db.py \
+&& pytest -q --junitxml=EVIDENCE/S06/test-report.xml
+```
 
 ## S07 — Containerization (болванка)
 Быстрый старт:
