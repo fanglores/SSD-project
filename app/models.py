@@ -1,12 +1,9 @@
+from pydantic import BaseModel, constr
 
-from pydantic import BaseModel
+Username = constr(min_length=1, max_length=48)
+Password = constr(min_length=1, max_length=128)
+
 
 class LoginRequest(BaseModel):
-    # Упрощённо, без ограничений длины/формата — это тоже часть "дырок" для S06
-    username: str
-    password: str
-
-class Item(BaseModel):
-    id: int
-    name: str
-    description: str | None = None
+    username: Username
+    password: Password
