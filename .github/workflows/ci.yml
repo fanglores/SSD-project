@@ -34,25 +34,4 @@ jobs:
         run: python scripts/init_db.py
 
       - name: Run tests
-        run: |
-          mkdir -p EVIDENCE/S06 EVIDENCE/S08
-          pytest -q --junitxml=EVIDENCE/S06/test-report.xml
-          cp EVIDENCE/S06/test-report.xml EVIDENCE/S08/test-report.xml
-
-      - name: Upload artifacts S06
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: evidence-s06
-          path: |
-            EVIDENCE/S06/**
-          if-no-files-found: warn
-
-      - name: Upload artifacts S08
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: evidence-s08
-          path: |
-            EVIDENCE/S08/**
-          if-no-files-found: warn
+        run: pytest -q

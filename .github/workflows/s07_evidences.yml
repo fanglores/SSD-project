@@ -1,0 +1,78 @@
+name: S07 Evidences
+
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: "compose service name"
+        required: true
+        default: "web"
+      port:
+        description: "host port"
+        required: true
+        default: "8000"
+      timeout:
+        description: "wait secs for 200 on /"
+        required: true
+        default: "45"
+
+jobs:
+  s07:
+    runs-on: ubuntu-latest
+    env:
+      EVD: EVIDENCE/S07
+      SERVICE: ${{ inputs.service }}
+      PORT: ${{ inputs.port }}
+      TIMEOUT: ${{ inputs.timeout }}
+      IMAGE: secdev-seed:latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ensure evidence dir
+        run: mkdir -p "$EVD"
+
+      - name: docker build (log)
+        run: |
+          set -o pipefail
+          docker build -t "$IMAGE" . | tee "$EVD/build.log"
+
+      - name: image size
+        run: docker image ls "$IMAGE" --format "{{.Repository}} {{.Tag}} {{.Size}}" > "$EVD/image-size.txt"
+
+      - name: compose up -d
+        run: |
+          docker compose up --build -d
+          docker compose ps > "$EVD/ps.txt" || true
+
+      - name: ping /
+        run: |
+          python - <<'PY'
+          import time, urllib.request, sys
+          port = int("${{ env.PORT }}")
+          deadline = time.time() + int("${{ env.TIMEOUT }}")
+          code, last = 0, ""
+          url = f"http://127.0.0.1:{port}/"
+          while time.time() < deadline:
+            try:
+              with urllib.request.urlopen(url, timeout=3) as r:
+                сode = r.getcode(); break
+            except Exception as e:
+              last = str(e); time.sleep(1)
+          open("${{ env.EVD }}/http_root_code.txt","w").write(str(code))
+          open("${{ env.EVD }}/http_root_last_error.txt","w").write(last)
+          print("HTTP / ->", code)
+          PY
+
+      - name: compose logs snapshot
+        run: docker compose logs --no-color > "$EVD/compose-up.log" || true
+
+      - name: upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: S07_MIN_EVIDENCE
+          path: EVIDENCE/S07
+
+      - name: down
+        if: always()
+        run: docker compose down -v || true

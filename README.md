@@ -19,6 +19,12 @@ pre-commit install
 pre-commit run --all-files
 ```
 
+## Запуск в контейнере (S07)
+```bash
+docker build -t secdev-seed:latest .
+docker compose up --build --wait
+```
+
 ## Тесты
 ```bash
 pytest -q
@@ -30,7 +36,7 @@ MIT (только в учебных целях; уязвимости добав�
 
 ---
 
-## S06
+## S06 (One-liner)
 ```bash
 python -m venv .venv && . .venv/bin/activate \
 && pip install -r requirements.txt \
@@ -38,17 +44,12 @@ python -m venv .venv && . .venv/bin/activate \
 && pytest -q --junitxml=EVIDENCE/S06/test-report.xml
 ```
 
-## S07 — Containerization (болванка)
+## S07 — Containerization
 Быстрый старт:
 ```bash
 docker build -t secdev-seed:latest .
-docker run --rm -p 8000:8000 secdev-seed:latest
-# или
-docker compose up --build
+docker compose up --build --wait
 ```
-TODO на S07:
-- Убедиться, что ваш **one-liner** из S06 переносится в контейнерный сценарий (entrypoint/команда).
-- Добавить настройки безопасности (user non-root, ограничение прав, healthcheck).
 
 ## S08 — CI Minimal (болванка)
 В репозитории уже есть `.github/workflows/ci.yml` с шагами: checkout → python → cache pip → deps → init DB → pytest → upload artifacts.
