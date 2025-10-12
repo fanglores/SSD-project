@@ -61,9 +61,3 @@ async def security_headers(request: Request, call_next):
     resp.headers.setdefault("Referrer-Policy", "no-referrer")
     resp.headers.setdefault("Content-Security-Policy", "default-src 'self'")
     return resp
-
-
-# --- Безопасный обработчик неожиданных ошибок (без утечки деталей) ---
-@app.exception_handler(Exception)
-async def _unhandled(request: Request, exc: Exception):
-    return JSONResponse({"detail": "Internal error"}, status_code=500)
