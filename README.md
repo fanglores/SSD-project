@@ -51,9 +51,12 @@ docker build -t secdev-seed:latest .
 docker compose up --build --wait
 ```
 
-## S08 — CI Minimal (болванка)
-В репозитории уже есть `.github/workflows/ci.yml` с шагами: checkout → python → cache pip → deps → init DB → pytest → upload artifacts.
-TODO на S08:
-- Довести тесты до зелёных (иначе CI красный — это нормально на старте).
-- Проверить, что артефакты попадают в `EVIDENCE/S08/` и доступны в job artifacts.
-- (Опционально) добавить публикацию HTML-отчётов, coverage и т. п.
+## S08 — CI
+**DV2 (секреты):** Secrets/Variables в GitHub Actions (например, `API_TOKEN`). В YAML нет хардкода; в логах секреты не печатаются.
+**DV4 (артефакты/логи):**
+- URL рана → `EVIDENCE/S08/ci-run.txt`
+- JUnit → `EVIDENCE/S08/test-report.xml`
+- Логи/порядок шагов → `EVIDENCE/S08/ci-log.txt`
+- Индекс артефакта → `EVIDENCE/S08/artifacts.txt`
+- Валидация JUnit → `EVIDENCE/S08/junit-validate.txt`
+**DV5 (инструкции):** Отдельный Action для S08
