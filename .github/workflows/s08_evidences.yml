@@ -15,16 +15,6 @@ jobs:
       - name: Ensure evidence dir
         run: mkdir -p EVIDENCE/S08
 
-      - name: Save last CI run URL
-        shell: bash
-        run: |
-          echo "https://github.com/${{ github.repository }}/actions" > EVIDENCE/S08/ci-run.txt
-
-      - name: Build minimal ci-log
-        shell: bash
-        run: |
-          printf "Steps:\n- Checkout\n- Setup Python\n- Cache pip\n- Install deps\n- Init DB\n- Run tests\n- Upload artifacts\n" > EVIDENCE/S08/ci-log.txt
-
       - name: JUnit validate
         shell: bash
         run: |
